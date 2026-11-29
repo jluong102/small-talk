@@ -53,7 +53,7 @@ func (this *Hub) remove(conn *websocket.Conn) {
 	}
 }
 
-func (this *Hub) boardcast(ctx context.Context, msgType websocket.MessageType, data []byte) {
+func (this *Hub) broadcast(ctx context.Context, msgType websocket.MessageType, data []byte) {
 
 }
 
@@ -77,6 +77,7 @@ func wsHandler(hub *Hub) http.HandlerFunc {
 		for {
 			readCtx, cancel := context.WithTimeout(ctx, time.Minute)
 			msgType, data, err := conn.Read(readCtx)
+			cancel()
 
 			if err != nil {
 				if websocket.CloseStatus(err) == websocket.StatusNormalClosure || errors.Is(err, context.Canceled) {
@@ -104,7 +105,7 @@ func startServer() {
 	}))
 
 	server := &http.Server{
-		Addr:              fmt.Sprint(":%d", gPort),
+		Addr:              fmt.Sprintf(":%d", gPort),
 		Handler:           mux,
 		ReadHeaderTimeout: 5 * time.Second,
 	}
