@@ -30,4 +30,6 @@ func main() {
 
 	logger.Init(opts)
 	logger.Log().Debug("debug mode enabled")
+
+	startServer()
 }
