@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"net/http"
 	"os"
@@ -66,6 +67,27 @@ func wsHandler(hub *Hub) http.HandlerFunc {
 
 		hub.Add(conn)
 		defer hub.Remove(conn)
+
+		ctx := r.Context()
+
+		for {
+			readCtx, cancel := context.WithTimeout(ctx, time.Minute)
+			msgType, data, err := conn.Read(readCtx)
+
+			if err != nil {
+				if websocket.CloseStatus(err) == websocket.StatusNormalClosure || errors.Is(err, context.Canceled) {
+					errors.Is(err, context.Canceled)
+
+					return
+				}
+
+				logger.Log().Warn("read error", "remote_addr", r.RemoteAddr, "err", err)
+
+				return
+			}
+
+			hub.Broadcast(ctx, msgType, data)
+		}
 	}
 }
 
@@ -73,7 +95,9 @@ func startServer() {
 	logger.Log().Debug("starting server", "port", gPort)
 
 	mux := http.NewServeMux()
-	mux.HandleFunc("/ws")
+	mux.HandleFunc("/ws", wsHandler(&Hub{
+		clients: make(map[*websocket.Conn]struct{}),
+	}))
 
 	server := &http.Server{
 		Addr:              fmt.Sprint(":%d", gPort),
@@ -81,6 +105,7 @@ func startServer() {
 		ReadHeaderTimeout: 5 * time.Second,
 	}
 
+	// Actually start server
 	if err := server.ListenAndServe(); err != nil && !errors.Is(err, http.ErrServerClosed) {
 		logger.Log().Error("server failed", "err", err)
 		os.Exit(exitcodes.HTTP_SERVER_FAILED_ERROR)
