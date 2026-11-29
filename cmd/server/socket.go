@@ -22,6 +22,7 @@ type Hub struct {
 
 // Add connection
 func (this *Hub) add(conn *websocket.Conn) {
+	logger.Log().Debug("adding connection", "conn", conn)
 	this.mu.Lock()
 	this.clients[conn] = struct{}{}
 	count := len(this.clients)
@@ -32,6 +33,7 @@ func (this *Hub) add(conn *websocket.Conn) {
 
 // Remove connection
 func (this *Hub) remove(conn *websocket.Conn) {
+	logger.Log().Debug("closing connection", "conn", conn)
 	this.mu.Lock()
 
 	if _, found := this.clients[conn]; !found {

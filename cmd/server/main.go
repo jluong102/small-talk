@@ -26,6 +26,7 @@ func main() {
 
 	if gDebug {
 		opts.Level = slog.LevelDebug
+		opts.AddSource = true
 	}
 
 	logger.Init(opts)
