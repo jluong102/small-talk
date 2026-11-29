@@ -5,7 +5,7 @@ BIN_PREFIX=small-talk
 build: check
 	@mkdir -p ${BUILD_DIR}
 	@go build -o ${BUILD_DIR}/${BIN_PREFIX}-server
-	@go build -o ${BUILD_DIR/${BIN_PREFIX}-client
+	@go build -o ${BUILD_DIR}/${BIN_PREFIX}-client
 
 check:
 	@go fmt ./... 
