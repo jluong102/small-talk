@@ -35,4 +35,6 @@ func getUsername() string {
 
 func main() {
 	setArgs()
+
+	connect()
 }
