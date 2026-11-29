@@ -22,7 +22,7 @@ func setArgs() {
 
 func main() {
 	setArgs()
-	var opts *slog.HandlerOptions
+	opts := &slog.HandlerOptions{}
 
 	if gDebug {
 		opts.Level = slog.LevelDebug
