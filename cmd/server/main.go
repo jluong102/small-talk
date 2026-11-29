@@ -2,13 +2,14 @@ package main
 
 import (
 	"flag"
+	"log/slog"
 
 	"github.com/jluong102/small-talk/internal/logger"
 )
 
 // cmdline args
 var (
-	gPort int
+	gPort  int
 	gDebug bool
 )
 
