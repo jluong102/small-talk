@@ -3,13 +3,13 @@ package main
 import (
 	"context"
 	"net/http"
-	"time"
 	"os"
+	"time"
 
 	"github.com/coder/websocket"
 
-	"github.com/jluong102/small-talk/internal/logger"
 	"github.com/jluong102/small-talk/internal/exitcodes"
+	"github.com/jluong102/small-talk/internal/logger"
 )
 
 func startServer() {
