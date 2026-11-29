@@ -36,4 +36,35 @@ func connect() {
 		_ = conn.Close(websocket.StatusNormalClosure, "client exiting")
 	}()
 
+	readDone := make(chan struct{})
+
+	// TODO: move somewhere else
+	go func() {
+		defer close(readDone)
+
+		for {
+			msgType, data, err := conn.Read(ctx)
+
+			if err != nil {
+				if websocket.CloseStatus(err) == websocket.StatusNormalClosure {
+					log.Printf("Server connection closed")
+
+					return
+				}
+
+				if ctx.Err() != nil {
+					log.Printf("OS Interrupt")
+
+					return
+				}
+
+				// Something else happened
+				log.Printf("Read error: %v", err)
+
+				return
+			}
+
+			fmt.Printf("-> %v: %d", msgType, data)
+		}
+	}()
 }
