@@ -15,7 +15,7 @@ import (
 func startServer() {
 	logger.Log().Debug("starting server", "port", gPort)
 
-	mux := http.NewServMux()
+	mux := http.NewServeMux()
 	mux.HandleFunc("/ws")
 
 	server := &http.Server{
