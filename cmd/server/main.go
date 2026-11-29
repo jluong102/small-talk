@@ -10,7 +10,9 @@ var (
 )
 
 func setArgs() {
-	port := flag.IntVar(&gPort, "port", 8888, "Port")
+	flag.IntVar(&gPort, "port", 8888, "Port")
+
+	flag.Parse()
 }
 
 func main() {
