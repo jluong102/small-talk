@@ -2,8 +2,10 @@ package main
 
 import (
 	"context"
+	"fmt"
 	"net/http"
 	"os"
+	"sync"
 	"time"
 
 	"github.com/coder/websocket"
@@ -11,6 +13,43 @@ import (
 	"github.com/jluong102/small-talk/internal/exitcodes"
 	"github.com/jluong102/small-talk/internal/logger"
 )
+
+type Hub struct {
+	mu      sync.RWMutex
+	clients map[*websocket.Conn]struct{}
+}
+
+// Add connection
+func (this *Hub) Add(conn *websocket.Conn) {
+	this.mu.Lock()
+	this.clients[conn] = struct{}{}
+	count := len(this.clients)
+	this.mu.Unlock()
+
+	logger.Log().Info("client connected", "active_clients", count)
+}
+
+// Remove connection
+func (this *Hub) Remove(conn *websocket.Conn) {
+
+}
+
+// Main websocket handler
+func wsHandler(hub *Hub) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		conn, err := websocket.Accept(w, r, &websocket.AcceptOptions{
+			OriginPatterns: []string{fmt.Sprintf("localhost:%d", gPort), fmt.Sprintf("127.0.0.1:%d", gPort)},
+		})
+
+		if err != nil {
+			logger.Log().Error("websocket failed", "remote_address", r.RemoteAddr, "error", err)
+			return
+		}
+
+		hub.Add(conn)
+		defer hub.Remove(conn)
+	}
+}
 
 func startServer() {
 	logger.Log().Debug("starting server", "port", gPort)
