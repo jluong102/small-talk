@@ -1,5 +1,38 @@
 package main
 
-func main() {
+import (
+	"flag"
+	"os/user"
+)
 
+var (
+	gDebug  bool
+	gPort   int
+	gServer string
+	gUser   string
+	gRoom   string
+)
+
+func setArgs() {
+	flag.BoolVar(&gDebug, "debug", false, "Enable Debug Mode")
+	flag.IntVar(&gPort, "port", 8888, "Server Port")
+	flag.StringVar(&gServer, "server", "localhost", "Server Address/Name")
+	flag.StringVar(&gUser, "user", getUsername(), "Display Name")
+	flag.StringVar(&gRoom, "room", "default", "Chat Room")
+
+	flag.Parse()
+}
+
+func getUsername() string {
+	info, err := user.Current()
+
+	if err != nil {
+		return "not_found"
+	}
+
+	return info.Username
+}
+
+func main() {
+	setArgs()
 }
