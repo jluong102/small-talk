@@ -21,7 +21,7 @@ type Hub struct {
 }
 
 // Add connection
-func (this *Hub) Add(conn *websocket.Conn) {
+func (this *Hub) add(conn *websocket.Conn) {
 	this.mu.Lock()
 	this.clients[conn] = struct{}{}
 	count := len(this.clients)
@@ -31,7 +31,7 @@ func (this *Hub) Add(conn *websocket.Conn) {
 }
 
 // Remove connection
-func (this *Hub) Remove(conn *websocket.Conn) {
+func (this *Hub) remove(conn *websocket.Conn) {
 	this.mu.Lock()
 
 	if _, found := this.clients[conn]; !found {
@@ -53,6 +53,10 @@ func (this *Hub) Remove(conn *websocket.Conn) {
 	}
 }
 
+func (this *Hub) boardcast(ctx context.Context, msgType websocket.MessageType, data []byte) {
+
+}
+
 // Main websocket handler
 func wsHandler(hub *Hub) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
@@ -65,8 +69,8 @@ func wsHandler(hub *Hub) http.HandlerFunc {
 			return
 		}
 
-		hub.Add(conn)
-		defer hub.Remove(conn)
+		hub.add(conn)
+		defer hub.remove(conn)
 
 		ctx := r.Context()
 
@@ -86,7 +90,7 @@ func wsHandler(hub *Hub) http.HandlerFunc {
 				return
 			}
 
-			hub.Broadcast(ctx, msgType, data)
+			hub.broadcast(ctx, msgType, data)
 		}
 	}
 }
