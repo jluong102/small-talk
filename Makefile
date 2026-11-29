@@ -4,8 +4,8 @@ BIN_PREFIX=small-talk
 .PHONY: build check test
 build: check
 	@mkdir -p ${BUILD_DIR}
-	@go build -o ${BUILD_DIR}/${BIN_PREFIX}-server ./cmd/server
-	@go build -o ${BUILD_DIR}/${BIN_PREFIX}-client ./cmd/client
+	@go build -v -o ${BUILD_DIR}/${BIN_PREFIX}-server ./cmd/server
+	@go build -v -o ${BUILD_DIR}/${BIN_PREFIX}-client ./cmd/client
 
 check:
 	@go mod tidy
