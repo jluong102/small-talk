@@ -67,4 +67,9 @@ func connect() {
 			fmt.Printf("-> %v: %d", msgType, data)
 		}
 	}()
+
+	select {
+	case <-readDone:
+	case <-ctx.Done():
+	}
 }

@@ -35,6 +35,7 @@ func (this *Hub) add(conn *websocket.Conn) {
 func (this *Hub) remove(conn *websocket.Conn) {
 	logger.Log().Debug("closing connection", "conn", conn)
 	this.mu.Lock()
+	defer this.mu.Unlock()
 
 	if _, found := this.clients[conn]; !found {
 		logger.Log().Debug("failed to close non-existent connection")
