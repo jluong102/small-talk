@@ -31,7 +31,25 @@ func (this *Hub) Add(conn *websocket.Conn) {
 
 // Remove connection
 func (this *Hub) Remove(conn *websocket.Conn) {
+	this.mu.Lock()
 
+	if _, found := this.clients[conn]; !found {
+		logger.Log().Debug("failed to close non-existent connection")
+		this.mu.Unlock()
+
+		return
+	}
+
+	delete(this.clients, conn)
+	count := len(this.clients)
+
+	err := conn.CloseNow()
+
+	if err != nil {
+		logger.Log().Error("failed to close connecion", "error", err)
+	} else {
+		logger.Log().Info("client disconnected", "active_clients", count)
+	}
 }
 
 // Main websocket handler
