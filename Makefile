@@ -8,8 +8,8 @@ build: check
 	@go build -o ${BUILD_DIR}/${BIN_PREFIX}-client
 
 check:
-	@go fmt ./... 
 	@go mod tidy
+	@go fmt ./... 
 	@go vet ./...
 
 test: check
