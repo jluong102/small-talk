@@ -110,6 +110,7 @@ func wsHandler(hub *Hub) http.HandlerFunc {
 // Use to send init message to client
 func sendInit(ctx context.Context, conn *websocket.Conn) error {
 	writeCtx, cancelWrite := context.WithTimeout(ctx, 5*time.Second)
+	defer cancelWrite()
 
 	initMsg := &messages.InitConnection{
 		Connection: true,
@@ -117,7 +118,6 @@ func sendInit(ctx context.Context, conn *websocket.Conn) error {
 	}
 
 	payload, err := json.Marshal(initMsg)
-	cancelWrite()
 
 	if err != nil {
 		return err
