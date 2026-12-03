@@ -6,6 +6,6 @@ type Message struct {
 }
 
 type InitConnection struct {
-	Connection bool `json:"connection"` // Should always be true
-	Room string `json:"room"` // Where we connected
+	Connection bool   `json:"connection"` // Should always be true
+	Room       string `json:"room"`       // Where we connected
 }

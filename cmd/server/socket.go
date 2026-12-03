@@ -76,6 +76,7 @@ func wsHandler(hub *Hub) http.HandlerFunc {
 		defer hub.remove(conn)
 
 		ctx := r.Context()
+		sendInit(ctx, conn) // Send initial connection payload to client
 
 		for {
 			readCtx, cancel := context.WithTimeout(ctx, time.Minute)
@@ -97,6 +98,20 @@ func wsHandler(hub *Hub) http.HandlerFunc {
 			hub.broadcast(ctx, msgType, data)
 		}
 	}
+}
+
+// Use to send init message to client
+func sendInit(ctx context.Context, conn *websocket.Connection) error {
+	writeCtx, cancelWrite := context.WithTimeout(ctx, 5*time.Second)
+
+	initMsg := &messages.InitConnection{
+		Connection: true,
+		Room:       "N/A", // TODO: Fix
+	}
+
+	payload, err := json.Marshal(initMsg)
+
+	return conn.Write(writeCtx, websocket.MessageText, payload)
 }
 
 func startServer() {
