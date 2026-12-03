@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"net/http"
@@ -13,6 +14,7 @@ import (
 
 	"github.com/jluong102/small-talk/internal/exitcodes"
 	"github.com/jluong102/small-talk/internal/logger"
+	"github.com/jluong102/small-talk/internal/messages"
 )
 
 type Hub struct {
@@ -76,7 +78,12 @@ func wsHandler(hub *Hub) http.HandlerFunc {
 		defer hub.remove(conn)
 
 		ctx := r.Context()
-		sendInit(ctx, conn) // Send initial connection payload to client
+
+		if err := sendInit(ctx, conn); err != nil { // Send initial connection payload to client
+			logger.Log().Error("failed to send init conn message", "error", err)
+
+			return
+		}
 
 		for {
 			readCtx, cancel := context.WithTimeout(ctx, time.Minute)
@@ -101,7 +108,7 @@ func wsHandler(hub *Hub) http.HandlerFunc {
 }
 
 // Use to send init message to client
-func sendInit(ctx context.Context, conn *websocket.Connection) error {
+func sendInit(ctx context.Context, conn *websocket.Conn) error {
 	writeCtx, cancelWrite := context.WithTimeout(ctx, 5*time.Second)
 
 	initMsg := &messages.InitConnection{
@@ -110,6 +117,11 @@ func sendInit(ctx context.Context, conn *websocket.Connection) error {
 	}
 
 	payload, err := json.Marshal(initMsg)
+	cancelWrite()
+
+	if err != nil {
+		return err
+	}
 
 	return conn.Write(writeCtx, websocket.MessageText, payload)
 }
