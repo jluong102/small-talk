@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
 	"log"
 	"net/http"
@@ -12,7 +13,57 @@ import (
 	"github.com/coder/websocket"
 
 	"github.com/jluong102/small-talk/internal/exitcodes"
+	"github.com/jluong102/small-talk/internal/messages"
 )
+
+// Make sure we get out inital connection
+func waitConnection(ctx context.Context, conn *websocket.Conn) error {
+	_, data, err := read(ctx, conn)
+
+	if err != nil {
+		return err
+	}
+
+	var msg *messages.InitConnection
+
+	if err := json.Unmarshal(data, msg); err != nil {
+		return err
+	}
+
+	if !msg.Connection {
+		// TODO: Add error
+	}
+
+	log.Printf("Connected to room %s", msg.Room)
+
+	return nil
+}
+
+func read(ctx context.Context, conn *websocket.Conn) (websocket.MessageType, []byte, error) {
+	msgType, data, err := conn.Read(ctx)
+
+	// TODO: fix returns
+	if err != nil {
+		if websocket.CloseStatus(err) == websocket.StatusNormalClosure {
+			log.Printf("Server connection closed")
+
+			return 0, nil, nil
+		}
+
+		if ctx.Err() != nil {
+			log.Printf("OS Interrupt")
+
+			return 0, nil, nil
+		}
+
+		// Something else happened
+		log.Printf("Read error: %v", err)
+
+		return 0, nil, nil
+	}
+
+	return msgType, data, err
+}
 
 func connect() {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt)
@@ -37,6 +88,13 @@ func connect() {
 	}()
 
 	readDone := make(chan struct{})
+
+	// Make sure we connected to server
+	if err := waitConnection(ctx, conn); err != nil {
+		fmt.Printf("failed to connected to server: %s", err)
+
+		return // TOOD: Update exit code
+	}
 
 	// TODO: move somewhere else
 	go func() {
