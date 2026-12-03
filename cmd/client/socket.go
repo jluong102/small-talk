@@ -27,6 +27,7 @@ func waitConnection(ctx context.Context, conn *websocket.Conn) error {
 	var msg *messages.InitConnection
 
 	if err := json.Unmarshal(data, msg); err != nil {
+		log.Printf("%v", msg) // DEBUG, remove later
 		return err
 	}
 
@@ -34,7 +35,7 @@ func waitConnection(ctx context.Context, conn *websocket.Conn) error {
 		// TODO: Add error
 	}
 
-	log.Printf("Connected to room %s", msg.Room)
+	log.Printf("connected to room %s", msg.Room)
 
 	return nil
 }
@@ -45,7 +46,7 @@ func read(ctx context.Context, conn *websocket.Conn) (websocket.MessageType, []b
 	// TODO: fix returns
 	if err != nil {
 		if websocket.CloseStatus(err) == websocket.StatusNormalClosure {
-			log.Printf("Server connection closed")
+			log.Printf("server connection closed")
 
 			return 0, nil, nil
 		}
@@ -57,7 +58,7 @@ func read(ctx context.Context, conn *websocket.Conn) (websocket.MessageType, []b
 		}
 
 		// Something else happened
-		log.Printf("Read error: %v", err)
+		log.Printf("read error: %v", err)
 
 		return 0, nil, nil
 	}
@@ -91,7 +92,7 @@ func connect() {
 
 	// Make sure we connected to server
 	if err := waitConnection(ctx, conn); err != nil {
-		fmt.Printf("failed to connected to server: %s", err)
+		log.Printf("failed to connected to server: %s", err)
 
 		return // TOOD: Update exit code
 	}
