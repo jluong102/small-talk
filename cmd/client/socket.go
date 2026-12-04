@@ -24,14 +24,14 @@ func waitConnection(ctx context.Context, conn *websocket.Conn) error {
 		return err
 	}
 
-	var msg messages.InitConnection
+	var msg messages.BaseMessage
 
 	if err := json.Unmarshal(data, &msg); err != nil {
 		log.Printf("%v", msg) // DEBUG, remove later
 		return err
 	}
 
-	if !msg.Connection {
+	if msg.Type != message.INIT_CONN {
 		// TODO: Add error
 	}
 

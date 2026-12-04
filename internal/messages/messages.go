@@ -1,5 +1,9 @@
 package messages
 
+import (
+	"encoding/json"
+)
+
 // Possible message types, use SCREAM_CASE
 const (
 	INIT_CONN MessageT = "init"
@@ -32,6 +36,19 @@ type InitConnection struct {
  * the inner payload from the any type into
  * the actual struct.
  */
-func (this BaseMessage) GetInnerPayload() {
+func ParseInnerPayload[T any](base *BaseMessage) (*T, error) {
+	encoded, err := json.Marshal(base.Payload)
 
+	if err != nil {
+		return nil, err
+	}
+
+	parse := new(T)
+	err = json.Unmarshal(encoded, parse)
+
+	if err != nil {
+		return nil, err
+	}
+
+	return parse, nil
 }
