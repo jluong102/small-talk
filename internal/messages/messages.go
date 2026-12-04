@@ -1,9 +1,18 @@
 package messages
 
+// Possible message types, use SCREAM_CASE
+const (
+	INIT_CONN MessageT = "init"
+	MESSAGE   MessageT = "message"
+)
+
+// Used for message type in payload struct
+type MessageT string
+
 // This is used to encapuslate all payloads
 type BaseMessage struct {
-	Type    string `json:"type"`    // Use to define what the message is
-	Payload any    `json:"payload"` // Should contain another struct of the actual data
+	Type    MessageT `json:"type"`    // Use to define what the message is
+	Payload any      `json:"payload"` // Should contain another struct of the actual data
 }
 
 // Basic message
@@ -16,4 +25,13 @@ type Message struct {
 type InitConnection struct {
 	Connection bool   `json:"connection"` // Should always be true
 	Room       string `json:"room"`       // Where we connected
+}
+
+/*
+ * This function is used to parse out
+ * the inner payload from the any type into
+ * the actual struct.
+ */
+func (this BaseMessage) GetInnerPayload() {
+
 }

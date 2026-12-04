@@ -112,18 +112,23 @@ func sendInit(ctx context.Context, conn *websocket.Conn) error {
 	writeCtx, cancelWrite := context.WithTimeout(ctx, 5*time.Second)
 	defer cancelWrite()
 
-	initMsg := &messages.InitConnection{
+	initMsg := messages.InitConnection{
 		Connection: true,
 		Room:       "N/A", // TODO: Fix
 	}
 
-	payload, err := json.Marshal(initMsg)
+	payload := &messages.BaseMessage{
+		Type:    messages.INIT_CONN,
+		Payload: initMsg,
+	}
+
+	jsonBytes, err := json.Marshal(payload)
 
 	if err != nil {
 		return err
 	}
 
-	return conn.Write(writeCtx, websocket.MessageText, payload)
+	return conn.Write(writeCtx, websocket.MessageText, jsonBytes)
 }
 
 func startServer() {
