@@ -107,23 +107,41 @@ func connect() {
 		return // TOOD: Update exit code
 	}
 
+	go readSocket(ctx, conn, readDone)
+
 	// TODO: move somewhere else
-	go func() {
-		defer close(readDone)
+	// go func() {
+	// 	defer close(readDone)
 
-		for {
-			msgType, data, err := read(ctx, conn)
+	// 	for {
+	// 		msgType, data, err := read(ctx, conn)
 
-			if err != nil {
-				log.Printf("faild to read from server: %s", err)
-			} else {
-				fmt.Printf("-> %v: %d", msgType, data)
-			}
-		}
-	}()
+	// 		if err != nil {
+	// 			log.Printf("faild to read from server: %s", err)
+	// 		} else {
+	// 			fmt.Printf("-> %v: %d", msgType, data)
+	// 		}
+	// 	}
+	// }()
 
 	select {
 	case <-readDone:
 	case <-ctx.Done():
+	}
+}
+
+// Continue to read from socket
+func readSocket(ctx context.Context, conn *websocket.Conn, readDone chan struct{}) {
+	defer close(readDone)
+
+	for {
+		msgType, data, err := read(ctx, conn)
+
+		if err != nil {
+			log.Printf("faild to read from server: %s", err)
+		} else {
+			fmt.Printf("-> %v: %d", msgType, data)
+
+		}
 	}
 }
