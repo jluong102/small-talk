@@ -109,21 +109,6 @@ func connect() {
 
 	go readSocket(ctx, conn, readDone)
 
-	// TODO: move somewhere else
-	// go func() {
-	// 	defer close(readDone)
-
-	// 	for {
-	// 		msgType, data, err := read(ctx, conn)
-
-	// 		if err != nil {
-	// 			log.Printf("faild to read from server: %s", err)
-	// 		} else {
-	// 			fmt.Printf("-> %v: %d", msgType, data)
-	// 		}
-	// 	}
-	// }()
-
 	select {
 	case <-readDone:
 	case <-ctx.Done():
@@ -138,10 +123,9 @@ func readSocket(ctx context.Context, conn *websocket.Conn, readDone chan struct{
 		msgType, data, err := read(ctx, conn)
 
 		if err != nil {
-			log.Printf("faild to read from server: %s", err)
-		} else {
+			log.Printf("failed to read from server: %s", err)
+		} else { // TODO: Parse based on each message
 			fmt.Printf("-> %v: %d", msgType, data)
-
 		}
 	}
 }
