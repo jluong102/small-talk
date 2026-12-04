@@ -31,11 +31,19 @@ func waitConnection(ctx context.Context, conn *websocket.Conn) error {
 		return err
 	}
 
-	if msg.Type != message.INIT_CONN {
+	// Make sure the message type is correct
+	if msg.Type != messages.INIT_CONN {
 		// TODO: Add error
 	}
 
-	log.Printf("connected to room %s", msg.Room)
+	data := messages.ParseInnerPayload(msg)[messages.InitConnection]
+
+	// Make sure connection is good
+	if !data.Connection {
+		// TODO: Add error
+	}
+
+	log.Printf("connected to room %s", data.Room)
 
 	return nil
 }
