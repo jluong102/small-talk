@@ -36,16 +36,16 @@ func waitConnection(ctx context.Context, conn *websocket.Conn) error {
 		// TODO: Add error
 	}
 
-	data, err := messages.ParseInnerPayload[messages.InitConnection](msg)
+	inner, err := messages.ParseInnerPayload[messages.InitConnection](&msg)
 
 	// Make sure connection is good
 	if err != nil {
 		return err
-	} else if !data.Connection {
+	} else if !inner.Connection {
 		// TODO: Add error
 	}
 
-	log.Printf("connected to room %s", data.Room)
+	log.Printf("connected to room %s", inner.Room)
 
 	return nil
 }
