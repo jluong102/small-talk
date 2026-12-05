@@ -16,7 +16,26 @@ func processEvent(ctx context.Context, hub *Hub, data []byte) {
 
 	if err != nil {
 
+	} else if decoded.Type == "" {
+		// TODO: Add error here
 	}
 
-	logger.Log().Info("event received", "event", decoded)
+	logger.Log().Debug("event received", "event", decoded.Type)
+
+	// Cycle possible events
+	switch decoded.Type {
+	case messages.MESSAGE:
+		messageEvent(ctx, hub, decoded)
+	}
+}
+
+// Handle standard message event
+func messageEvent(ctx context.Context, hub *Hub, data *messages.BaseMessage) {
+	inner, err := messages.ParseInnerPayload[messages.Message](data)
+
+	if err != nil {
+		// TODO: Add error
+	}
+
+	logger.Log().Info("message received", "data", inner)
 }
