@@ -169,5 +169,7 @@ func writeSocket(ctx context.Context, conn *websocket.Conn, writeDone chan struc
 			log.Println("failed to parse input")
 			continue
 		}
+
+		sendMsg(ctx, conn, input)
 	}
 }
