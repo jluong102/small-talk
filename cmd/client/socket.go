@@ -135,9 +135,16 @@ func readSocket(ctx context.Context, conn *websocket.Conn, readDone chan struct{
 
 // Continue to write back to socket
 func writeSocket(ctx context.Context, conn *websocket.Conn, writeDone chan struct{}) {
-	defer close(readDone)
+	defer close(writeDone)
 
 	for {
+		var input string // from user
 
+		_, err := fmt.Scanln(&input)
+
+		if err != nil {
+			log.Println("failed to parse input")
+			continue
+		}
 	}
 }
