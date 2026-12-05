@@ -102,7 +102,7 @@ func wsHandler(hub *Hub) http.HandlerFunc {
 				return
 			}
 
-			logger.Log().Info("message receieved", "data", data)
+			processEvent(ctx, hub, data)
 			hub.broadcast(ctx, msgType, data)
 		}
 	}
