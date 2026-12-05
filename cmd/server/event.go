@@ -11,7 +11,7 @@ import (
 )
 
 // Use this to handle ws events
-func processEvent(ctx context.Context, hub *Hub, msgType websocket.MessageType, data []byte) {
+func processEvent(ctx context.Context, conn *websocket.Conn, hub *Hub, msgType websocket.MessageType, data []byte) {
 	decoded := new(messages.BaseMessage)
 
 	err := json.Unmarshal(data, decoded)
@@ -27,12 +27,12 @@ func processEvent(ctx context.Context, hub *Hub, msgType websocket.MessageType, 
 	// Cycle possible events
 	switch decoded.Type {
 	case messages.MESSAGE:
-		messageEvent(ctx, hub, decoded)
+		messageEvent(ctx, conn, hub, msgType, decoded, data)
 	}
 }
 
 // Handle standard message event
-func messageEvent(ctx context.Context, hub *Hub, data *messages.BaseMessage) {
+func messageEvent(ctx context.Context, conn *websocket.Conn, hub *Hub, msgType websocket.MessageType, data *messages.BaseMessage, raw []byte) {
 	inner, err := messages.ParseInnerPayload[messages.Message](data)
 
 	if err != nil {
@@ -40,4 +40,5 @@ func messageEvent(ctx context.Context, hub *Hub, data *messages.BaseMessage) {
 	}
 
 	logger.Log().Info("message received", "data", inner)
+	hub.broadcast(ctx, conn, msgType, raw)
 }

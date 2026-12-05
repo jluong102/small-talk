@@ -127,7 +127,7 @@ func wsHandler(hub *Hub) http.HandlerFunc {
 				return
 			}
 
-			processEvent(ctx, hub, msgType, data)
+			processEvent(ctx, conn, hub, msgType, data)
 		}
 	}
 }
