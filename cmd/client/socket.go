@@ -98,7 +98,9 @@ func connect() {
 		_ = conn.Close(websocket.StatusNormalClosure, "client exiting")
 	}()
 
+	// TODO: Make meaningful
 	readDone := make(chan struct{})
+	writeDone := make(chan struct{})
 
 	// Make sure we connected to server
 	if err := waitConnection(ctx, conn); err != nil {
@@ -108,6 +110,7 @@ func connect() {
 	}
 
 	go readSocket(ctx, conn, readDone)
+	go writeSocket(ctx, conn, writeDone)
 
 	select {
 	case <-readDone:
@@ -127,5 +130,14 @@ func readSocket(ctx context.Context, conn *websocket.Conn, readDone chan struct{
 		} else { // TODO: Parse based on each message
 			fmt.Printf("-> %v: %d", msgType, data)
 		}
+	}
+}
+
+// Continue to write back to socket
+func writeSocket(ctx context.Context, conn *websocket.Conn, writeDone chan struct{}) {
+	defer close(readDone)
+
+	for {
+
 	}
 }
