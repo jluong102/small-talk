@@ -80,7 +80,7 @@ func read(ctx context.Context, conn *websocket.Conn) (websocket.MessageType, []b
 func sendMsg(ctx context.Context, conn *websocket.Conn, text string) error {
 	msg := messages.Message{
 		Message: text,
-		User:    "Client", // TODO: Change to username
+		User:    gUser,
 	}
 
 	payload := &messages.BaseMessage{
