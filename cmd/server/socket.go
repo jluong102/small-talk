@@ -58,8 +58,33 @@ func (this *Hub) remove(conn *websocket.Conn) {
 	}
 }
 
-func (this *Hub) broadcast(ctx context.Context, msgType websocket.MessageType, data []byte) {
+// Send messages to clients
+func (this *Hub) broadcast(ctx context.Context, conn *websocket.Conn, msgType websocket.MessageType, data []byte) {
+	this.mu.Lock()
 
+	targets := make([]*websocket.Conn, 0, len(this.clients)) 
+
+	// Get list of targets
+	for i := range this.clients {
+		if i != conn {
+			targets = append(targets, i)
+		}
+	}
+
+	this.mu.Unlock()
+
+	for _, i := range targets {
+		writeCtx, cancel := context.WithTimeout(ctx, 5*time.Second)
+		err := i.Write(writeCtx, msgType, data)
+		cancel()
+
+		// Remove failed clients
+		if err != nil {
+			logger.Log().Error("failed to broadcase to client", "error", err)
+			this.Remove(i)
+			i.CloseNow()
+		}
+	}
 }
 
 // Main websocket handler
