@@ -62,7 +62,7 @@ func (this *Hub) remove(conn *websocket.Conn) {
 func (this *Hub) broadcast(ctx context.Context, conn *websocket.Conn, msgType websocket.MessageType, data []byte) {
 	this.mu.Lock()
 
-	targets := make([]*websocket.Conn, 0, len(this.clients)) 
+	targets := make([]*websocket.Conn, 0, len(this.clients))
 
 	// Get list of targets
 	for i := range this.clients {
@@ -81,7 +81,7 @@ func (this *Hub) broadcast(ctx context.Context, conn *websocket.Conn, msgType we
 		// Remove failed clients
 		if err != nil {
 			logger.Log().Error("failed to broadcase to client", "error", err)
-			this.Remove(i)
+			this.remove(i)
 			i.CloseNow()
 		}
 	}
