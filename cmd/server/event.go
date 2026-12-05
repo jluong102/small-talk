@@ -36,7 +36,9 @@ func messageEvent(ctx context.Context, conn *websocket.Conn, hub *Hub, msgType w
 	inner, err := messages.ParseInnerPayload[messages.Message](data)
 
 	if err != nil {
-		// TODO: Add error
+		logger.Log().Error("failed to process message event", "error", err)
+
+		return
 	}
 
 	logger.Log().Info("message received", "data", inner)

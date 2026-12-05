@@ -151,7 +151,7 @@ func readSocket(ctx context.Context, conn *websocket.Conn, readDone chan struct{
 		if err != nil {
 			log.Printf("failed to read from server: %s", err)
 		} else { // TODO: Parse based on each message
-			fmt.Printf("-> %v: %d", msgType, data)
+			processEvent(ctx, conn, msgType, data)
 		}
 	}
 }
