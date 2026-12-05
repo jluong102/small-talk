@@ -76,6 +76,28 @@ func read(ctx context.Context, conn *websocket.Conn) (websocket.MessageType, []b
 	return msgType, data, err
 }
 
+// Send standard message
+func sendMsg(ctx context.Context, conn *websocket.Conn, text string) error {
+	msg := messages.Message{
+		Message: msg,
+		User:    "Client", // TODO: Change to username
+	}
+
+	payload := &messages.BaseMessage{
+		Type:    messages.Message,
+		Payload: msg,
+	}
+
+	jsonBytes, err := json.Marshal(payload)
+
+	// Should not need to worry about this
+	if err != nil {
+		return nil
+	}
+
+	return conn.Write(ctx, websocket.MessageText, jsonBytes)
+}
+
 func connect() {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt)
 	defer stop()
