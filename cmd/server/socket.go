@@ -122,7 +122,7 @@ func wsHandler(hub *Hub) http.HandlerFunc {
 					return
 				}
 
-				logger.Log().Warn("read error", "remote_addr", r.RemoteAddr, "err", err)
+				logger.Log().Warn("read error", "remote_addr", r.RemoteAddr, "error", err)
 
 				return
 			}
