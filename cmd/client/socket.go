@@ -162,6 +162,7 @@ func writeSocket(ctx context.Context, conn *websocket.Conn, writeDone chan struc
 	for {
 		var input string // from user
 
+		fmt.Print(">>>| ")
 		_, err := fmt.Scanln(&input)
 
 		if err != nil {
