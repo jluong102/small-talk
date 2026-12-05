@@ -87,7 +87,7 @@ func wsHandler(hub *Hub) http.HandlerFunc {
 
 		for {
 			readCtx, cancel := context.WithTimeout(ctx, time.Minute)
-			_, data, err := conn.Read(readCtx)
+			msgType, data, err := conn.Read(readCtx)
 			cancel()
 
 			if err != nil {
@@ -102,7 +102,7 @@ func wsHandler(hub *Hub) http.HandlerFunc {
 				return
 			}
 
-			processEvent(ctx, hub, data)
+			processEvent(ctx, hub, msgType, data)
 		}
 	}
 }

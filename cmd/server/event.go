@@ -4,12 +4,14 @@ import (
 	"context"
 	"encoding/json"
 
+	"github.com/coder/websocket"
+
 	"github.com/jluong102/small-talk/internal/logger"
 	"github.com/jluong102/small-talk/internal/messages"
 )
 
 // Use this to handle ws events
-func processEvent(ctx context.Context, hub *Hub, data []byte) {
+func processEvent(ctx context.Context, hub *Hub, msgType websocket.MessageType, data []byte) {
 	decoded := new(messages.BaseMessage)
 
 	err := json.Unmarshal(data, decoded)
