@@ -79,12 +79,12 @@ func read(ctx context.Context, conn *websocket.Conn) (websocket.MessageType, []b
 // Send standard message
 func sendMsg(ctx context.Context, conn *websocket.Conn, text string) error {
 	msg := messages.Message{
-		Message: msg,
+		Message: text,
 		User:    "Client", // TODO: Change to username
 	}
 
 	payload := &messages.BaseMessage{
-		Type:    messages.Message,
+		Type:    messages.MESSAGE,
 		Payload: msg,
 	}
 
