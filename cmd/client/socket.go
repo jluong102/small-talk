@@ -1,6 +1,7 @@
 package main
 
 import (
+	"bufio"
 	"context"
 	"encoding/json"
 	"fmt"
@@ -160,10 +161,10 @@ func writeSocket(ctx context.Context, conn *websocket.Conn, writeDone chan struc
 	defer close(writeDone)
 
 	for {
-		var input string // from user
+		reader := bufio.NewReader(os.Stdin)
 
 		fmt.Print(">>>| ")
-		_, err := fmt.Scanln(&input)
+		input, err := reader.ReadString('\n')
 
 		if err != nil {
 			log.Println("failed to parse input")
