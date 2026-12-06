@@ -3,11 +3,28 @@ package main
 import (
 	"crypto/aes"
 	"crypto/cipher"
+	"crypto/pbkdf2"
 	"crypto/rand"
+	"crypto/sha256"
 	"encoding/base64"
 	"errors"
 	"io"
 )
+
+// Make sure we have 32 bytes
+func deriveKey() ([]byte, error) {
+	const pbkdf2Iter = 600_000
+	const keySize = 32
+	const saltSize = 16
+
+	salt := make([]byte, saltSize)
+
+	if _, err := io.ReadFull(rand.Reader, salt); err != nil {
+		return nil, err
+	}
+
+	return pbkdf2.Key(sha256.New, gSecret, salt, pbkdf2Iter, keySize)
+}
 
 // Encrypt message based on secret
 func encrypt(plaintext string) (string, error) {
