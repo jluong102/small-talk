@@ -19,19 +19,19 @@ func encrypt(plaintext string) (string, error) {
 	block, err := aes.NewCipher([]byte(gSecret))
 
 	if err != nil {
-		return "", nil
+		return "", err
 	}
 
 	gcm, err := cipher.NewGCM(block)
 
 	if err != nil {
-		return "", nil
+		return "", err
 	}
 
 	nonce := make([]byte, gcm.NonceSize())
 
 	if _, err := io.ReadFull(rand.Reader, nonce); err != nil {
-		return "", nil
+		return "", err
 	}
 
 	ciphertext := gcm.Seal(nonce, nonce, []byte(plaintext), nil)
