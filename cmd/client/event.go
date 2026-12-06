@@ -44,5 +44,13 @@ func messageEvent(ctx context.Context, data *messages.BaseMessage) {
 		return
 	}
 
-	fmt.Printf("\n<<<[%s] %s", inner.User, inner.Message)
+	decrypted, err := decrypt(inner.Message)
+
+	if err != nil {
+		log.Printf("failed to decrpt message: %s", err)
+
+		return
+	}
+
+	fmt.Printf("\n<<<[%s] %s", inner.User, decrypted)
 }
