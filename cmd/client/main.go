@@ -11,6 +11,7 @@ var (
 	gServer string
 	gUser   string
 	gRoom   string
+	gSecret string
 )
 
 func setArgs() {
@@ -19,6 +20,7 @@ func setArgs() {
 	flag.StringVar(&gServer, "server", "localhost", "Server Address/Name")
 	flag.StringVar(&gUser, "user", getUsername(), "Display Name")
 	flag.StringVar(&gRoom, "room", "default", "Chat Room")
+	flag.StringVar(&gSecret, "secret", "", "Encryption Key")
 
 	flag.Parse()
 }
