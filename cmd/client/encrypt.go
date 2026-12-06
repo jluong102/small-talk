@@ -33,7 +33,13 @@ func encrypt(plaintext string) (string, error) {
 		return plaintext, nil
 	}
 
-	block, err := aes.NewCipher([]byte(gSecret))
+	key, err := deriveKey()
+
+	if err != nil {
+		return "", err
+	}
+
+	block, err := aes.NewCipher(key)
 
 	if err != nil {
 		return "", err
@@ -69,7 +75,13 @@ func decrypt(encryptedText string) (string, error) {
 		return "", err
 	}
 
-	block, err := aes.NewCipher([]byte(gSecret))
+	key, err := deriveKey()
+
+	if err != nil {
+		return "", err
+	}
+
+	block, err := aes.NewCipher(key)
 
 	if err != nil {
 		return "", err
