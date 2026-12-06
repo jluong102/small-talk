@@ -99,7 +99,7 @@ func sendMsg(ctx context.Context, conn *websocket.Conn, text string) error {
 
 	// Should not need to worry about this
 	if err != nil {
-		return nil
+		return err
 	}
 
 	return conn.Write(ctx, websocket.MessageText, jsonBytes)
@@ -177,6 +177,9 @@ func writeSocket(ctx context.Context, conn *websocket.Conn, writeDone chan struc
 			continue
 		}
 
-		sendMsg(ctx, conn, input)
+		if err := sendMsg(ctx, conn, input); err != nil {
+			log.Printf("failed to send message: %s", err)
+			continue
+		}
 	}
 }
