@@ -6,7 +6,6 @@ import (
 	"crypto/rand"
 	"encoding/base64"
 	"errors"
-	"fmt"
 	"io"
 )
 
@@ -71,8 +70,8 @@ func decrypt(encryptedText string) (string, error) {
 		return "", errors.New("ciphertext too short") // TODO: use better error type
 	}
 
-	nonce, encryptedText := raw[:nonceSize], raw[nonceSize:]
-	plainText, err := gcm.Open(nil, nonce, ciphertext, nil)
+	nonce, encryptedText := raw[:nonceSize], string(raw[nonceSize:])
+	plaintext, err := gcm.Open(nil, nonce, []byte(encryptedText), nil)
 
 	if err != nil {
 		return "", nil
