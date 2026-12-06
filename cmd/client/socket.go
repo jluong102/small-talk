@@ -79,8 +79,14 @@ func read(ctx context.Context, conn *websocket.Conn) (websocket.MessageType, []b
 
 // Send standard message
 func sendMsg(ctx context.Context, conn *websocket.Conn, text string) error {
+	encrypted, err := encrypt(text)
+
+	if err != nil {
+		return err
+	}
+
 	msg := messages.Message{
-		Message: text,
+		Message: encrypted,
 		User:    gUser,
 	}
 
