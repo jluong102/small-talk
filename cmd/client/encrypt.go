@@ -13,12 +13,12 @@ import (
 
 const (
 	SALT_SIZE = 16
+	KEY_SIZE = 32
 )
 
 // Make sure we have 32 bytes
-func deriveKey() ([]byte, error) {
+func deriveKey(salt []byte) ([]byte, error) {
 	const pbkdf2Iter = 600_000
-	const keySize = 32
 
 	// salt := make([]byte, saltSize)
 
@@ -26,7 +26,7 @@ func deriveKey() ([]byte, error) {
 	// 	return nil, err
 	// }
 
-	return pbkdf2.Key(sha256.New, gSecret, salt, pbkdf2Iter, keySize)
+	return pbkdf2.Key(sha256.New, gSecret, salt, pbkdf2Iter, KEY_SIZE)
 }
 
 // Encrypt message based on secret
@@ -42,7 +42,7 @@ func encrypt(plaintext string) (string, error) {
 		return nil, err
 	}
 
-	key, err := deriveKey()
+	key, err := deriveKey(salt)
 
 	if err != nil {
 		return "", err
@@ -87,7 +87,35 @@ func decrypt(encryptedText string) (string, error) {
 		return "", err
 	}
 
-	key, err := deriveKey()
+	// key, err := deriveKey()
+
+	// if err != nil {
+	// 	return "", err
+	// }
+
+	block, err := aes.NewCipher(make([]byte, KEY_SIZE))
+
+	if err != nil {
+		return "", err
+	}
+
+	gcm, err := cipher.NewGCM(block)
+
+	if err != nil {
+		return "", err
+	}
+
+	minLen := SALT_SIZE + gcm.NonceSize() + gcm.Overhear()
+
+	if len(raw) < minLen {
+		return "", errors.New("ciphertext too short") // TODO: use better error type
+	}
+
+	salt := raw[:SALT_SIZE]
+	nonce := raw[SALT_SIZE: SALT_SIZE+ gcm.Overheard()]
+	ciphertext := raw[SALT_SIZE]+gcm.NonceSize()]
+
+	key, err := deriveKey(saly)
 
 	if err != nil {
 		return "", err
@@ -105,18 +133,25 @@ func decrypt(encryptedText string) (string, error) {
 		return "", err
 	}
 
-	nonceSize := gcm.NonceSize()
-
-	if len(raw) < nonceSize {
-		return "", errors.New("ciphertext too short") // TODO: use better error type
-	}
-
-	nonce, encryptedText := raw[:nonceSize], string(raw[nonceSize:])
-	plaintext, err := gcm.Open(nil, nonce, []byte(encryptedText), nil)
+	plaintext, err := gcm.Open(nil, nonce, ciphertext, nil)
 
 	if err != nil {
 		return "", err
 	}
 
+	// nonceSize := gcm.NonceSize()
+
+	// if len(raw) < nonceSize {
+	// 	return "", errors.New("ciphertext too short") // TODO: use better error type
+	// }
+
+	// nonce, encryptedText := raw[:nonceSize], string(raw[nonceSize:])
+	// plaintext, err := gcm.Open(nil, nonce, []byte(encryptedText), nil)
+
+	// if err != nil {
+	// 	return "", err
+111	// }
+
 	return string(plaintext), nil
 }
+
