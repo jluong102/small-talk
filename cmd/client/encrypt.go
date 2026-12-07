@@ -87,12 +87,6 @@ func decrypt(encryptedText string) (string, error) {
 		return "", err
 	}
 
-	// key, err := deriveKey()
-
-	// if err != nil {
-	// 	return "", err
-	// }
-
 	block, err := aes.NewCipher(make([]byte, KEY_SIZE))
 
 	if err != nil {
@@ -138,19 +132,6 @@ func decrypt(encryptedText string) (string, error) {
 	if err != nil {
 		return "", err
 	}
-
-	// nonceSize := gcm.NonceSize()
-
-	// if len(raw) < nonceSize {
-	// 	return "", errors.New("ciphertext too short") // TODO: use better error type
-	// }
-
-	// nonce, encryptedText := raw[:nonceSize], string(raw[nonceSize:])
-	// plaintext, err := gcm.Open(nil, nonce, []byte(encryptedText), nil)
-
-	// if err != nil {
-	// 	return "", err
-	// }
 
 	return string(plaintext), nil
 }
