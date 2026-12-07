@@ -13,7 +13,7 @@ import (
 
 const (
 	SALT_SIZE = 16
-	KEY_SIZE = 32
+	KEY_SIZE  = 32
 )
 
 // Make sure we have 32 bytes
@@ -36,10 +36,10 @@ func encrypt(plaintext string) (string, error) {
 		return plaintext, nil
 	}
 
-	salt := make([]byte, saltSize)
+	salt := make([]byte, SALT_SIZE)
 
 	if _, err := io.ReadFull(rand.Reader, salt); err != nil {
-		return nil, err
+		return "", err
 	}
 
 	key, err := deriveKey(salt)
@@ -66,7 +66,7 @@ func encrypt(plaintext string) (string, error) {
 		return "", err
 	}
 
-	ciphertext := make([]byte, 0, SALT_SIZE + len(nonce) + len(plaintext) + gcm.Overhead())
+	ciphertext := make([]byte, 0, SALT_SIZE+len(nonce)+len(plaintext)+gcm.Overhead())
 	ciphertext = append(ciphertext, salt...)
 	ciphertext = append(ciphertext, nonce...)
 	ciphertext = gcm.Seal(nonce, nonce, []byte(plaintext), nil)
@@ -105,29 +105,29 @@ func decrypt(encryptedText string) (string, error) {
 		return "", err
 	}
 
-	minLen := SALT_SIZE + gcm.NonceSize() + gcm.Overhear()
+	minLen := SALT_SIZE + gcm.NonceSize() + gcm.Overhead()
 
 	if len(raw) < minLen {
 		return "", errors.New("ciphertext too short") // TODO: use better error type
 	}
 
 	salt := raw[:SALT_SIZE]
-	nonce := raw[SALT_SIZE: SALT_SIZE+ gcm.Overheard()]
-	ciphertext := raw[SALT_SIZE]+gcm.NonceSize()]
+	nonce := raw[SALT_SIZE : SALT_SIZE+gcm.Overhead()]
+	ciphertext := raw[SALT_SIZE+gcm.NonceSize():]
 
-	key, err := deriveKey(saly)
-
-	if err != nil {
-		return "", err
-	}
-
-	block, err := aes.NewCipher(key)
+	key, err := deriveKey(salt)
 
 	if err != nil {
 		return "", err
 	}
 
-	gcm, err := cipher.NewGCM(block)
+	block, err = aes.NewCipher(key)
+
+	if err != nil {
+		return "", err
+	}
+
+	gcm, err = cipher.NewGCM(block)
 
 	if err != nil {
 		return "", err
@@ -150,8 +150,7 @@ func decrypt(encryptedText string) (string, error) {
 
 	// if err != nil {
 	// 	return "", err
-111	// }
+	// }
 
 	return string(plaintext), nil
 }
-
