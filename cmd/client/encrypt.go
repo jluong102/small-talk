@@ -112,7 +112,7 @@ func decrypt(encryptedText string) (string, error) {
 	}
 
 	salt := raw[:SALT_SIZE]
-	nonce := raw[SALT_SIZE : SALT_SIZE+gcm.Overhead()]
+	nonce := raw[SALT_SIZE : SALT_SIZE+gcm.NonceSize()]
 	ciphertext := raw[SALT_SIZE+gcm.NonceSize():]
 
 	key, err := deriveKey(salt)
