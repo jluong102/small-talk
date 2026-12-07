@@ -11,17 +11,20 @@ import (
 	"io"
 )
 
+const (
+	SALT_SIZE = 16
+)
+
 // Make sure we have 32 bytes
 func deriveKey() ([]byte, error) {
 	const pbkdf2Iter = 600_000
 	const keySize = 32
-	const saltSize = 16
 
-	salt := make([]byte, saltSize)
+	// salt := make([]byte, saltSize)
 
-	if _, err := io.ReadFull(rand.Reader, salt); err != nil {
-		return nil, err
-	}
+	// if _, err := io.ReadFull(rand.Reader, salt); err != nil {
+	// 	return nil, err
+	// }
 
 	return pbkdf2.Key(sha256.New, gSecret, salt, pbkdf2Iter, keySize)
 }
@@ -31,6 +34,12 @@ func encrypt(plaintext string) (string, error) {
 	// Fast return if no secret provided
 	if gSecret == "" {
 		return plaintext, nil
+	}
+
+	salt := make([]byte, saltSize)
+
+	if _, err := io.ReadFull(rand.Reader, salt); err != nil {
+		return nil, err
 	}
 
 	key, err := deriveKey()
@@ -57,7 +66,10 @@ func encrypt(plaintext string) (string, error) {
 		return "", err
 	}
 
-	ciphertext := gcm.Seal(nonce, nonce, []byte(plaintext), nil)
+	ciphertext := make([]byte, 0, SALT_SIZE + len(nonce) + len(plaintext) + gcm.Overhead())
+	ciphertext = append(ciphertext, salt...)
+	ciphertext = append(ciphertext, nonce...)
+	ciphertext = gcm.Seal(nonce, nonce, []byte(plaintext), nil)
 
 	return base64.StdEncoding.EncodeToString(ciphertext), nil
 }
