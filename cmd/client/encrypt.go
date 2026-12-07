@@ -20,12 +20,6 @@ const (
 func deriveKey(salt []byte) ([]byte, error) {
 	const pbkdf2Iter = 600_000
 
-	// salt := make([]byte, saltSize)
-
-	// if _, err := io.ReadFull(rand.Reader, salt); err != nil {
-	// 	return nil, err
-	// }
-
 	return pbkdf2.Key(sha256.New, gSecret, salt, pbkdf2Iter, KEY_SIZE)
 }
 
