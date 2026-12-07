@@ -103,7 +103,7 @@ func decrypt(encryptedText string) (string, error) {
 	plaintext, err := gcm.Open(nil, nonce, []byte(encryptedText), nil)
 
 	if err != nil {
-		return "", err 
+		return "", err
 	}
 
 	return string(plaintext), nil

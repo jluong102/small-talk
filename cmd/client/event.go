@@ -52,5 +52,5 @@ func messageEvent(ctx context.Context, data *messages.BaseMessage) {
 		return
 	}
 
-	fmt.Printf("\n<<<[%s] %s", inner.User, decrypted)
+	fmt.Printf("\n<<<[%s] %s\n", inner.User, decrypted)
 }
