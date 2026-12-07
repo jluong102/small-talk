@@ -65,7 +65,7 @@ func read(ctx context.Context, conn *websocket.Conn) (websocket.MessageType, []b
 		if ctx.Err() != nil {
 			log.Printf("OS Interrupt")
 
-			return 0, nil, nil
+			os.Exit(exitcodes.NO_ERROR)
 		}
 
 		// Something else happened
