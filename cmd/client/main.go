@@ -5,6 +5,11 @@ import (
 	"os/user"
 )
 
+const (
+	OUT_PROMPT = ">>>| "
+	IN_PROMPT  = "<<<"
+)
+
 var (
 	gDebug  bool
 	gPort   int

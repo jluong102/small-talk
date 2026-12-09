@@ -40,6 +40,7 @@ func messageEvent(ctx context.Context, data *messages.BaseMessage) {
 
 	if err != nil {
 		log.Printf("failed to process message event: %s", err)
+		log.Printf("%s", OUT_PROMPT)
 
 		return
 	}
@@ -49,9 +50,12 @@ func messageEvent(ctx context.Context, data *messages.BaseMessage) {
 	if err != nil {
 		fmt.Printf("\n") // Make sure we log to newline
 		log.Printf("failed to decrpt message: %s", err)
+		fmt.Printf("%s", OUT_PROMPT)
 
 		return
 	}
 
 	fmt.Printf("\n<<<[%s] %s", inner.User, decrypted)
+	fmt.Printf("%s", OUT_PROMPT)
+
 }
