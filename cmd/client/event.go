@@ -47,10 +47,11 @@ func messageEvent(ctx context.Context, data *messages.BaseMessage) {
 	decrypted, err := decrypt(inner.Message)
 
 	if err != nil {
+		fmt.Printf("\n") // Make sure we log to newline
 		log.Printf("failed to decrpt message: %s", err)
 
 		return
 	}
 
-	fmt.Printf("\n<<<[%s] %s\n", inner.User, decrypted)
+	fmt.Printf("\n<<<[%s] %s", inner.User, decrypted)
 }
