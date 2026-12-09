@@ -63,7 +63,7 @@ func encrypt(plaintext string) (string, error) {
 	ciphertext := make([]byte, 0, SALT_SIZE+len(nonce)+len(plaintext)+gcm.Overhead())
 	ciphertext = append(ciphertext, salt...)
 	ciphertext = append(ciphertext, nonce...)
-	ciphertext = gcm.Seal(nonce, nonce, []byte(plaintext), nil)
+	ciphertext = gcm.Seal(ciphertext, nonce, []byte(plaintext), nil)
 
 	return base64.StdEncoding.EncodeToString(ciphertext), nil
 }
