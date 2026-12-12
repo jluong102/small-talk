@@ -3,6 +3,8 @@ package main
 import (
 	"flag"
 	"os/user"
+
+	"github.com/jluong102/small-talk/internal/validation"
 )
 
 const (
@@ -30,6 +32,7 @@ func setArgs() {
 	flag.Parse()
 }
 
+// User computer username if not provided
 func getUsername() string {
 	info, err := user.Current()
 
@@ -40,8 +43,17 @@ func getUsername() string {
 	return info.Username
 }
 
+// Make sure we are using valid information
+func validate() {
+	if !validation.ValidateUser(gUser) {
+		os.Exit(exitcodes.BAD_USER_NAME)
+	}
+}
+
 func main() {
 	setArgs()
+	validateFlags()
 
+	// Attempt to connect to server
 	connect()
 }
