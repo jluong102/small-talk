@@ -2,6 +2,9 @@ package messages
 
 import (
 	"encoding/json"
+
+	"github.com/jluong102/small-talk/internal/error-types"
+	"github.com/jluong102/small-talk/internal/validation"
 )
 
 // Possible message types, use SCREAM_CASE
@@ -34,8 +37,8 @@ type InitConnection struct {
 // Valudate Message
 func (this Message) ValidateMessage() (bool, error) {
 	if !validation.ValidateUser(this.User) {
-		return false, 
-	}	
+		return false, errortypes.MessageValidationError("failed to validate user: %s")
+	}
 
 	return true, nil
 }
