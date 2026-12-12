@@ -2,8 +2,10 @@ package main
 
 import (
 	"flag"
+	"os"
 	"os/user"
 
+	"github.com/jluong102/small-talk/internal/exitcodes"
 	"github.com/jluong102/small-talk/internal/validation"
 )
 
@@ -52,7 +54,7 @@ func validate() {
 
 func main() {
 	setArgs()
-	validateFlags()
+	validate()
 
 	// Attempt to connect to server
 	connect()
