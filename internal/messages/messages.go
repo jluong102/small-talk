@@ -13,6 +13,10 @@ const (
 	MESSAGE   MessageT = "message"
 )
 
+type IPayload interface {
+	Message | InitConnection
+}
+
 // Used for message type in payload struct
 type MessageT string
 
@@ -48,7 +52,7 @@ func (this Message) ValidateMessage() (bool, error) {
  * the inner payload from the any type into
  * the actual struct.
  */
-func ParseInnerPayload[T any](base *BaseMessage) (*T, error) {
+func ParseInnerPayload[T IPayload](base *BaseMessage) (*T, error) {
 	encoded, err := json.Marshal(base.Payload)
 
 	if err != nil {
