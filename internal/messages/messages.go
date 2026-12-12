@@ -31,6 +31,15 @@ type InitConnection struct {
 	Room       string `json:"room"`       // Where we connected
 }
 
+// Valudate Message
+func (this Message) ValidateMessage() (bool, error) {
+	if !validation.ValidateUser(this.User) {
+		return false, 
+	}	
+
+	return true, nil
+}
+
 /*
  * This function is used to parse out
  * the inner payload from the any type into
