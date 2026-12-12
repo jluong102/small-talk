@@ -39,6 +39,10 @@ func messageEvent(ctx context.Context, conn *websocket.Conn, hub *Hub, msgType w
 		logger.Log().Error("failed to process message event", "error", err)
 
 		return
+	} else if _, err = inner.ValidateMessage(); err != nil {
+		logger.Log().Error("failed to validate payload", "error", err)
+
+		return
 	}
 
 	logger.Log().Info("message received", "data", inner)
