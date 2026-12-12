@@ -13,6 +13,7 @@ const (
 	MESSAGE   MessageT = "message"
 )
 
+// Add all inner payload types here
 type IPayload interface {
 	Message | InitConnection
 }
